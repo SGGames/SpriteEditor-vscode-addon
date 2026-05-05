@@ -1,0 +1,131 @@
+# Release workflow — runs when a PR from the develop branch is merged into master.
+#
+# Steps:
+#   1. Determine version bump from commit messages (feat → minor, everything else → patch).
+#   2. Inject publisher ID from repository secret VSCE_PUBLISHER_ID.
+#   3. Apply the version bump, commit, and tag.
+#   4. Build and package the extension (.vsix).
+#   5. Create a GitHub Release and upload the .vsix as an asset.
+#   6. Publish to the VS Code Marketplace.
+#
+# Required repository secrets:
+#   VSCE_PAT           — Personal Access Token with Marketplace publish scope.
+#   VSCE_PUBLISHER_ID  — Marketplace publisher ID (e.g. "sggames").
+
+name: Release & Publish
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - master
+
+jobs:
+  release:
+    # Only run when a PR from develop was merged (not just closed).
+    if: >
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.ref == 'develop'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write   # needed to push version commit + tag and create GitHub release
+
+    steps:
+      # ── Checkout ───────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # full history so we can read commit messages
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      # ── Node ───────────────────────────────────────────────────────────────
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # ── Inject publisher ID ────────────────────────────────────────────────
+      - name: Set publisher in package.json
+        env:
+          VSCE_PUBLISHER_ID: ${{ secrets.VSCE_PUBLISHER_ID }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.publisher = process.env.VSCE_PUBLISHER_ID;
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
+
+      # ── Determine version bump ─────────────────────────────────────────────
+      # Any commit message beginning with "feat" or "feature" → minor bump.
+      # Everything else → patch bump.
+      - name: Determine version bump type
+        id: bump_type
+        run: |
+          COMMITS=$(git log origin/master..HEAD --format="%s" 2>/dev/null || git log --format="%s" -20)
+          if echo "$COMMITS" | grep -qiE '^feat(\(.+\))?!?:'; then
+            echo "bump=minor" >> "$GITHUB_OUTPUT"
+          else
+            echo "bump=patch" >> "$GITHUB_OUTPUT"
+          fi
+
+      # ── Apply version bump ─────────────────────────────────────────────────
+      - name: Bump version
+        id: version
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          NEW_VERSION=$(npm version ${{ steps.bump_type.outputs.bump }} --no-git-tag-version | tr -d 'v')
+          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+
+      # ── Build ───────────────────────────────────────────────────────────────
+      - name: Build extension (production)
+        run: npm run package
+
+      # ── Package .vsix ──────────────────────────────────────────────────────
+      - name: Install vsce
+        run: npm install -g @vscode/vsce
+
+      - name: Package extension
+        run: vsce package --no-dependencies
+        # --no-dependencies: webpack bundles all deps; vsce bundling is redundant.
+
+      - name: Locate .vsix artifact
+        id: vsix
+        run: |
+          FILE=$(ls *.vsix | head -1)
+          echo "path=$FILE" >> "$GITHUB_OUTPUT"
+
+      # ── Commit version bump and tag ────────────────────────────────────────
+      - name: Commit version bump
+        run: |
+          git add package.json
+          git commit -m "chore: release v${{ steps.version.outputs.new_version }} [skip ci]"
+          git tag "v${{ steps.version.outputs.new_version }}"
+          git push origin master --follow-tags
+
+      # ── GitHub Release ─────────────────────────────────────────────────────
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.new_version }}
+          name: v${{ steps.version.outputs.new_version }}
+          body: |
+            Merged from `develop` — see [CHANGELOG](https://github.com/${{ github.repository }}/blob/master/docs/CHANGELOG.md) for details.
+          files: ${{ steps.vsix.outputs.path }}
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ── Publish to VS Code Marketplace ─────────────────────────────────────
+      - name: Publish to VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: vsce publish --no-dependencies --packagePath ${{ steps.vsix.outputs.path }}
