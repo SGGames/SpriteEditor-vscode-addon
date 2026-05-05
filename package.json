@@ -2,7 +2,7 @@
   "name": "sggspriteeditor",
   "displayName": "Sgg-SpriteEditor",
   "description": "Visual sprite atlas editor for JSON format with PNG image support",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "sggames",
   "license": "MIT",
   "repository": {
