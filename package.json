@@ -14,7 +14,13 @@
   },
   "homepage": "https://github.com/SGGames/SpriteEditor-vscode-addon#readme",
   "icon": "docs/icons/logo.png",
-  "keywords": ["sprite", "atlas", "game-dev", "texture", "spritesheet"],
+  "keywords": [
+    "sprite",
+    "atlas",
+    "game-dev",
+    "texture",
+    "spritesheet"
+  ],
   "engines": {
     "vscode": "^1.105.0"
   },
@@ -49,8 +55,7 @@
         "command": "sggspriteeditor.openWithSpriteEditor",
         "title": "Open with Sprite Editor",
         "category": "Sprite Editor"
-      }
-      ,
+      },
       {
         "command": "sggspriteeditor.batchImageProcess",
         "title": "Batch Image Process",
@@ -78,8 +83,7 @@
           "command": "sggspriteeditor.openWithSpriteEditor",
           "when": "resourceExtname == .json",
           "group": "navigation"
-        }
-        ,
+        },
         {
           "command": "sggspriteeditor.batchImageProcess",
           "when": "explorerResourceIsFolder == true",
@@ -123,16 +127,17 @@
     "@vscode/test-cli": "^0.0.11",
     "@vscode/test-electron": "^2.5.2",
     "conventional-changelog": "^7.1.0",
+    "conventional-changelog-angular": "^8.3.1",
     "eslint": "^9.36.0",
     "mocha": "^11.7.4",
-    "ts-node": "^10.9.2",
     "ts-loader": "^9.5.4",
+    "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "webpack": "^5.102.0",
     "webpack-cli": "^6.0.1"
   },
   "dependencies": {
-    "lit": "^3.3.1",
-    "jimp": "^0.16.1"
+    "jimp": "^0.16.1",
+    "lit": "^3.3.1"
   }
 }
