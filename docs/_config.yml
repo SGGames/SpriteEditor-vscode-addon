@@ -1,0 +1,46 @@
+title: Sgg-SpriteEditor
+description: Visual sprite atlas editor for Visual Studio Code — by SGGames
+baseurl: "/SpriteEditor-vscode-addon"
+url: "https://sggames.github.io"
+
+theme: minima
+
+# Author and social
+author:
+  name: SGGames
+  url: https://sggame.us
+
+# Navigation links shown in site header
+header_pages:
+  - index.md
+  - README.md
+  - Features.md
+  - API.md
+  - DEVELOPMENT.md
+  - CHANGELOG.md
+
+# Footer links
+footer_links:
+  - label: SGGames
+    url: https://sggame.us
+  - label: GitHub
+    url: https://github.com/SGGames/SpriteEditor-vscode-addon
+  - label: VS Code Marketplace
+    url: https://marketplace.visualstudio.com/items?itemName=sggames.sggspriteeditor
+  - label: Report an Issue
+    url: https://github.com/SGGames/SpriteEditor-vscode-addon/issues
+
+# Markdown settings
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+# Exclude build artifacts and source-only files from the published site
+exclude:
+  - "*.vsix"
+  - "*.hbs"
+  - vsc-extension-quickstart.md
+  - Gemfile
+  - Gemfile.lock

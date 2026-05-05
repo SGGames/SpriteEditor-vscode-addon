@@ -101,7 +101,12 @@
     "watch-tests": "tsc -p . -w --outDir out",
     "pretest": "npm run compile-tests && npm run compile && npm run lint",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "vscode-test",
+    "vsce:package": "npm run package && vsce package --no-dependencies",
+    "vsce:publish": "npm run package && vsce publish --no-dependencies",
+    "release:patch": "npm version patch --no-git-tag-version && npm run vsce:publish && git add package.json && git commit -m \"chore: release v$(node -p \"require('./package.json').version\")\" && git tag v$(node -p \"require('./package.json').version\") && git push origin master --follow-tags",
+    "release:minor": "npm version minor --no-git-tag-version && npm run vsce:publish && git add package.json && git commit -m \"chore: release v$(node -p \"require('./package.json').version\")\" && git tag v$(node -p \"require('./package.json').version\") && git push origin master --follow-tags",
+    "release:major": "npm version major --no-git-tag-version && npm run vsce:publish && git add package.json && git commit -m \"chore: release v$(node -p \"require('./package.json').version\")\" && git tag v$(node -p \"require('./package.json').version\") && git push origin master --follow-tags"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
