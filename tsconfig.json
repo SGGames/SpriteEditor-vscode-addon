@@ -4,22 +4,26 @@
 		"target": "ES2022",
 		"types": ["node", "mocha"],
 		"lib": [
-				"ES2022",
-				"DOM"
-			],
-			"sourceMap": true,
-			"rootDir": ".",
-		"strict": true,   /* enable all strict type-checking options */
-		/* Additional Checks */
-		// "noImplicitReturns": true, /* Report error when not all code paths in function return a value. */
-		// "noFallthroughCasesInSwitch": true, /* Report errors for fallthrough cases in switch statement. */
-		// "noUnusedParameters": true,  /* Report errors on unused parameters. */
+			"ES2022",
+			"DOM"
+		],
+		"sourceMap": true,
+		"rootDir": ".",
+		"skipLibCheck": true,
+		"strict": true
 	},
 	"include": [
-		"src/**/*"
+		"src/**/*",
+		"test/**/*.ts"
+	],
+	"exclude": [
+		"node_modules",
+		"dist",
+		"out",
+		"webview",
+		"webview-src"
+	],
+	"references": [
+		{ "path": "./tsconfig.webview.json" }
 	]
-,
-"references": [
-  { "path": "./tsconfig.webview.json" }
-]
 }
