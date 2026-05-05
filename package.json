@@ -3,6 +3,18 @@
   "displayName": "Sgg-SpriteEditor",
   "description": "Visual sprite atlas editor for JSON format with PNG image support",
   "version": "0.0.1",
+  "publisher": "sggames",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SGGames/SpriteEditor-vscode-addon.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SGGames/SpriteEditor-vscode-addon/issues"
+  },
+  "homepage": "https://github.com/SGGames/SpriteEditor-vscode-addon#readme",
+  "icon": "docs/icons/logo.png",
+  "keywords": ["sprite", "atlas", "game-dev", "texture", "spritesheet"],
   "engines": {
     "vscode": "^1.105.0"
   },

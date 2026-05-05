@@ -1,120 +1,132 @@
+<div align="center">
+
+<img src="docs/icons/logo.svg" width="96" height="96" alt="Sgg-SpriteEditor logo" />
+
 # Sgg-SpriteEditor
 
-Visual sprite atlas editor for VS Code with frame editing, image tooling, and multi-format export.
+**Visual sprite atlas editor for Visual Studio Code**
 
-## What It Does
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/sggames.sggspriteeditor?style=for-the-badge&label=Marketplace&logo=visual-studio-code&logoColor=white&color=7c3aed)](https://marketplace.visualstudio.com/items?itemName=sggames.sggspriteeditor)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/sggames.sggspriteeditor?style=for-the-badge&color=4f46e5&label=Installs)](https://marketplace.visualstudio.com/items?itemName=sggames.sggspriteeditor)
+[![License: MIT](https://img.shields.io/github/license/SGGames/SpriteEditor-vscode-addon?style=for-the-badge&color=22c55e)](LICENSE)
+[![VS Code Engine](https://img.shields.io/badge/VS%20Code-%5E1.105.0-blue?style=for-the-badge&logo=visual-studio-code)](https://code.visualstudio.com)
+[![GitHub Stars](https://img.shields.io/github/stars/SGGames/SpriteEditor-vscode-addon?style=for-the-badge&color=f59e0b&logo=github)](https://github.com/SGGames/SpriteEditor-vscode-addon)
 
-Sgg-SpriteEditor adds a custom editor for sprite atlas workflows directly in Visual Studio Code. You can load an atlas, manipulate frames visually, run batch image operations, and export atlas data in common formats.
+</div>
 
-## Key Features
+---
 
-- Custom editor for atlas files (`*.atlas.json`, `*.plist`, `*.atlas.plist`, `*.atlas`)
-- Visual canvas editing with move/resize, multi-select, and transform tools
-- Sidebar frame outline with rename, visibility, and lock controls
-- Atlas structure view in the Explorer panel (`Sprite Atlas`)
-- Batch image processing for folders (convert and resize)
-- Generate or open atlas from image files (`.png`, `.jpg`, `.jpeg`)
-- Export to JSON, Plist, LibGDX atlas, or custom template output
-- Frame unpack to PNG files and scale-to-image utilities
+## Overview
 
-## Commands
+Sgg-SpriteEditor brings a full sprite atlas editing environment into VS Code. Open any atlas file, see your sprites on a live canvas, manipulate frames visually, and export in the format your engine expects — without leaving your editor.
 
-- `Sprite Editor: Open with Sprite Editor`
-- `Sprite Editor: Batch Image Process`
-- `Sprite Editor: Generate/Open with SpriteEditor`
+![Sgg-SpriteEditor in action](docs/screenshots/Screenshot-01.png)
 
-These are also available from Explorer context menus depending on file/folder type.
+---
+
+## Features
+
+| | Feature | Description |
+|:---:|---|---|
+| <img src="docs/icons/icon-atlas.svg" width="22"/> | **Custom Editor** | Native editor for `*.atlas.json`, `*.plist`, `*.atlas.plist`, `*.atlas` |
+| <img src="docs/icons/icon-frame.svg" width="22"/> | **Frame Editing** | Move, resize, rotate, duplicate, delete, and rename frames on the canvas |
+| <img src="docs/icons/icon-transform.svg" width="22"/> | **Transform Tools** | Hand mode, Transform mode, Rectangle multi-select, Create mode |
+| <img src="docs/icons/icon-outline.svg" width="22"/> | **Atlas Outline** | Sidebar tree with lock, visibility, inline rename, and keyboard navigation |
+| <img src="docs/icons/icon-batch.svg" width="22"/> | **Batch Image Process** | Convert (PNG/JPG/WebP) or resize entire image folders in one step |
+| <img src="docs/icons/icon-tools.svg" width="22"/> | **Image Tools** | Smart resize presets, chroma key removal, open external image editor |
+| <img src="docs/icons/icon-export.svg" width="22"/> | **Multi-Format Export** | JSON, Plist, LibGDX Atlas, custom Handlebars templates, PNG unpack |
+
+### Also included
+
+- **Split / Grid generation** — fill an atlas with uniform cells from name patterns (`<index>`, `<row>`, `<col>`)
+- **Batch alignment** — left / H-center / right / top / V-center / bottom across multi-selections
+- **Generate atlas from image** — right-click any `.png`/`.jpg` to create or open a matching atlas
+- **Settings system** — per-project `SpriteEditor.Settings.json` (grid, guidelines, undo depth)
+- **Undo / Redo stack** — configurable depth, keyboard shortcuts work inside the webview
+
+---
 
 ## Quick Start
 
-1. Open a sprite atlas file (`.atlas.json` recommended).
-2. Right-click and choose `Open with Sprite Editor`.
-3. Edit frames on the canvas or in the properties panel.
-4. Save, then export in the format you need.
+1. **Install** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=sggames.sggspriteeditor).
+2. **Open** a sprite atlas file (`.atlas.json` recommended) or right-click any `.json` in Explorer.
+3. **Choose** `Open with Sprite Editor` from the context menu.
+4. **Edit** frames on the canvas — drag to move, pull handles to resize, use the toolbar for transforms.
+5. **Save** (`Ctrl+S`) and **Export** to the format your game engine needs.
 
-Tip: If opening from an image file via `Generate/Open with SpriteEditor`, the extension can create or locate a matching atlas and populate metadata from image dimensions.
+> **Tip:** Right-click a `.png` / `.jpg` and choose `Generate/Open with SpriteEditor` to auto-create an atlas pre-filled with the image dimensions.
 
-## Atlas Data Example
+---
+
+## Atlas Format
 
 ```json
 {
   "frames": {
-    "hero_idle_00": {
-      "frame": { "x": 0, "y": 0, "w": 64, "h": 64 }
-    }
+    "hero_idle_00": { "frame": { "x": 0,   "y": 0,   "w": 64, "h": 64 } },
+    "hero_idle_01": { "frame": { "x": 64,  "y": 0,   "w": 64, "h": 64 } },
+    "hero_run_00":  { "frame": { "x": 128, "y": 0,   "w": 64, "h": 64 } }
   },
   "meta": {
-    "app": "sggspriteeditor",
-    "image": "atlas.png",
-    "size": { "w": 1024, "h": 1024 },
+    "app":   "sggspriteeditor",
+    "image": "hero.png",
+    "size":  { "w": 1024, "h": 1024 },
     "scale": "1"
   }
 }
 ```
 
+Supported input formats: **JSON** (Pixi/Phaser), **Plist** (Cocos2d), **LibGDX Atlas**.
+
+---
+
+## Explorer Commands
+
+| Command | Trigger |
+|---|---|
+| `Sprite Editor: Open with Sprite Editor` | Right-click any `.json` file |
+| `Sprite Editor: Batch Image Process` | Right-click any folder |
+| `Sprite Editor: Generate/Open with SpriteEditor` | Right-click any `.png` / `.jpg` / `.jpeg` |
+
+---
+
 ## Requirements
 
 - VS Code `^1.105.0`
-- Atlas image files stored alongside atlas metadata for best results
+- Atlas PNG/image file alongside the atlas metadata file
+
+---
 
 ## Development
 
 ```bash
+git clone https://github.com/SGGames/SpriteEditor-vscode-addon.git
+cd SpriteEditor-vscode-addon
 npm install
-npm run compile
+npm run compile    # one-time build
+npm run watch      # rebuild on change
 ```
 
-Watch mode:
+Press `F5` in VS Code to start an Extension Development Host.
 
 ```bash
-npm run watch
+npm test           # run extension tests
+npm run lint       # ESLint check
 ```
 
-Run tests:
-
-```bash
-npm test
-```
-
-Debug extension locally:
-
-1. Open the workspace in VS Code.
-2. Press `F5` to start an Extension Development Host.
+---
 
 ## Documentation
 
 - [Documentation Index](docs/index.md)
 - [User Guide](docs/README.md)
-- [Features](docs/Features.md)
+- [Full Feature List](docs/Features.md)
 - [Development Guide](docs/DEVELOPMENT.md)
 - [API Reference](docs/API.md)
 - [Changelog](docs/CHANGELOG.md)
 
-## Publish To VS Code Marketplace
-
-1. Install the publisher tool:
-
-```bash
-npm install -g @vscode/vsce
-```
-
-2. Create a publisher in Azure DevOps/Marketplace (one-time), then set `publisher` in `package.json`.
-
-3. Build and package:
-
-```bash
-npm run package
-vsce package
-```
-
-4. Publish:
-
-```bash
-vsce publish
-```
-
-If you use Personal Access Token auth, set `VSCE_PAT` first, then run `vsce publish`.
+---
 
 ## License
 
-See repository license terms.
+[MIT](LICENSE) © 2026 SGGames

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <rect x="4" y="4" width="16" height="16" rx="1" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 2" fill="#064e3b" fill-opacity="0.3"/>
+  <!-- Corner handles -->
+  <rect x="2.5" y="2.5" width="3" height="3" rx="0.5" fill="#34d399"/>
+  <rect x="18.5" y="2.5" width="3" height="3" rx="0.5" fill="#34d399"/>
+  <rect x="2.5" y="18.5" width="3" height="3" rx="0.5" fill="#34d399"/>
+  <rect x="18.5" y="18.5" width="3" height="3" rx="0.5" fill="#34d399"/>
+  <!-- Mid handles -->
+  <rect x="10.5" y="2.5" width="3" height="3" rx="0.5" fill="#6ee7b7"/>
+  <rect x="10.5" y="18.5" width="3" height="3" rx="0.5" fill="#6ee7b7"/>
+  <rect x="2.5" y="10.5" width="3" height="3" rx="0.5" fill="#6ee7b7"/>
+  <rect x="18.5" y="10.5" width="3" height="3" rx="0.5" fill="#6ee7b7"/>
+</svg>

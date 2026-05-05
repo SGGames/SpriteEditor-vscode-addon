@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <!-- Tree lines -->
+  <line x1="6" y1="5" x2="6" y2="19" stroke="#38bdf8" stroke-width="1.2"/>
+  <line x1="6" y1="9" x2="10" y2="9" stroke="#38bdf8" stroke-width="1.2"/>
+  <line x1="6" y1="13" x2="10" y2="13" stroke="#38bdf8" stroke-width="1.2"/>
+  <line x1="6" y1="17" x2="10" y2="17" stroke="#38bdf8" stroke-width="1.2"/>
+  <!-- Root node -->
+  <rect x="3" y="3" width="6" height="4" rx="1" fill="#0c4a6e" fill-opacity="0.5" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="4.5" y="6" font-size="3" font-family="monospace" fill="#38bdf8">FRM</text>
+  <!-- Child nodes -->
+  <rect x="10" y="7" width="12" height="4" rx="1" fill="#0c4a6e" fill-opacity="0.4" stroke="#38bdf8" stroke-width="1"/>
+  <text x="12" y="9.8" font-size="3" font-family="monospace" fill="#7dd3fc">hero_00</text>
+  <rect x="10" y="11.5" width="12" height="4" rx="1" fill="#0c4a6e" fill-opacity="0.4" stroke="#38bdf8" stroke-width="1"/>
+  <text x="12" y="14.3" font-size="3" font-family="monospace" fill="#7dd3fc">hero_01</text>
+  <rect x="10" y="16" width="12" height="4" rx="1" fill="#0c4a6e" fill-opacity="0.4" stroke="#38bdf8" stroke-width="1"/>
+  <text x="12" y="18.8" font-size="3" font-family="monospace" fill="#7dd3fc">hero_02</text>
+</svg>
