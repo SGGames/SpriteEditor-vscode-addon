@@ -1,0 +1,113 @@
+{
+  "name": "sggspriteeditor",
+  "displayName": "Sgg-SpriteEditor",
+  "description": "Visual sprite atlas editor for JSON format with PNG image support",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "sggspriteeditor.spriteAtlas",
+        "displayName": "Sprite Atlas Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.atlas.json"
+          },
+          {
+            "filenamePattern": "*.plist"
+          },
+          {
+            "filenamePattern": "*.atlas.plist"
+          },
+          {
+            "filenamePattern": "*.atlas"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "sggspriteeditor.openWithSpriteEditor",
+        "title": "Open with Sprite Editor",
+        "category": "Sprite Editor"
+      }
+      ,
+      {
+        "command": "sggspriteeditor.batchImageProcess",
+        "title": "Batch Image Process",
+        "category": "Sprite Editor"
+      },
+      {
+        "command": "sggspriteeditor.generateOrOpenSpritesheet",
+        "title": "Generate/Open with SpriteEditor",
+        "category": "Sprite Editor"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "sggspriteeditor.atlasOutline",
+          "name": "Sprite Atlas",
+          "contextualTitle": "Sprite Atlas"
+        }
+      ]
+    },
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "sggspriteeditor.openWithSpriteEditor",
+          "when": "resourceExtname == .json",
+          "group": "navigation"
+        }
+        ,
+        {
+          "command": "sggspriteeditor.batchImageProcess",
+          "when": "explorerResourceIsFolder == true",
+          "group": "navigation"
+        },
+        {
+          "command": "sggspriteeditor.generateOrOpenSpritesheet",
+          "when": "resourceExtname == .png || resourceExtname == .jpg || resourceExtname == .jpeg",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/vscode": "^1.105.0",
+    "@types/webpack-env": "^1.18.8",
+    "@typescript-eslint/eslint-plugin": "^8.45.0",
+    "@typescript-eslint/parser": "^8.45.0",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2",
+    "eslint": "^9.36.0",
+    "ts-loader": "^9.5.4",
+    "typescript": "^5.9.3",
+    "webpack": "^5.102.0",
+    "webpack-cli": "^6.0.1"
+  },
+  "dependencies": {
+    "lit": "^3.3.1",
+    "jimp": "^0.16.1"
+  }
+}

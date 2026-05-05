@@ -1,0 +1,18 @@
+{
+  "frames": {
+    "btn_new": { "frame": { "x": 820, "y": 60, "w": 180, "h": 64 } },
+    "btn_continue": { "frame": { "x": 820, "y": 140, "w": 180, "h": 64 } },
+    "btn_options": { "frame": { "x": 820, "y": 220, "w": 180, "h": 64 } },
+    "btn_exit": { "frame": { "x": 820, "y": 300, "w": 180, "h": 64 } },
+    "panel_center": { "frame": { "x": 260, "y": 40, "w": 420, "h": 380 } },
+    "card_icon_a": { "frame": { "x": 20, "y": 20, "w": 120, "h": 120 } },
+    "card_icon_b": { "frame": { "x": 20, "y": 160, "w": 120, "h": 120 } },
+    "ring_deco": { "frame": { "x": 160, "y": 300, "w": 160, "h": 160 } }
+  },
+  "meta": {
+    "app": "ui-atlas-generator",
+    "image": "menu-atlas.png",
+    "size": { "w": 1024, "h": 512 },
+    "scale": "1"
+  }
+}
