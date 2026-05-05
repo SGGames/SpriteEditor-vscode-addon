@@ -1,11 +1,11 @@
-# Release workflow — runs when a PR from the develop branch is merged into master.
+# Release workflow — runs on pushes to master and can be triggered manually.
 #
 # Steps:
 #   1. Determine version bump from commit messages (feat → minor, everything else → patch).
 #   2. Inject publisher ID from repository secret VSCE_PUBLISHER_ID.
 #   3. Apply the version bump, commit, and tag.
 #   4. Build and package the extension (.vsix).
-#   5. Create a GitHub Release and upload the .vsix as an asset.
+#   5. Create a GitHub Release and upload both .vsix and source archive assets.
 #   6. Publish to the VS Code Marketplace.
 #
 # Required repository secrets:
@@ -15,19 +15,18 @@
 name: Release & Publish
 
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches:
       - master
+  workflow_dispatch:
 
 jobs:
   release:
-    # Only run when a PR from develop was merged (not just closed).
-    if: >
-      github.event.pull_request.merged == true &&
-      github.event.pull_request.head.ref == 'develop'
+    # Prevent recursive runs from the workflow's own version-bump commit.
+    if: github.actor != 'github-actions[bot]'
 
     runs-on: ubuntu-latest
+    environment: Production
 
     permissions:
       contents: write   # needed to push version commit + tag and create GitHub release
@@ -55,15 +54,16 @@ jobs:
       # This step overrides it only when VSCE_PUBLISHER_ID secret is non-empty,
       # so local builds and forks continue to work without the secret.
       - name: Override publisher in package.json
-        if: ${{ secrets.VSCE_PUBLISHER_ID != '' }}
         env:
           VSCE_PUBLISHER_ID: ${{ secrets.VSCE_PUBLISHER_ID }}
         run: |
           node -e "
             const fs = require('fs');
             const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-            pkg.publisher = process.env.VSCE_PUBLISHER_ID;
-            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+            if (process.env.VSCE_PUBLISHER_ID) {
+              pkg.publisher = process.env.VSCE_PUBLISHER_ID;
+              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+            }
           "
 
       # ── Determine version bump ─────────────────────────────────────────────
@@ -110,6 +110,13 @@ jobs:
           FILE=$(ls *.vsix | head -1)
           echo "path=$FILE" >> "$GITHUB_OUTPUT"
 
+      - name: Create source archive
+        id: src
+        run: |
+          SRC="source-v${{ steps.version.outputs.new_version }}.zip"
+          git archive --format=zip --output "$SRC" HEAD
+          echo "path=$SRC" >> "$GITHUB_OUTPUT"
+
       # ── Commit version bump and tag ────────────────────────────────────────
       - name: Commit version bump
         run: |
@@ -125,8 +132,10 @@ jobs:
           tag_name: v${{ steps.version.outputs.new_version }}
           name: v${{ steps.version.outputs.new_version }}
           body: |
-            Merged from `develop` — see [CHANGELOG](https://github.com/${{ github.repository }}/blob/master/docs/CHANGELOG.md) for details.
-          files: ${{ steps.vsix.outputs.path }}
+            Automated release from `master` — see [CHANGELOG](https://github.com/${{ github.repository }}/blob/master/docs/CHANGELOG.md) for details.
+          files: |
+            ${{ steps.vsix.outputs.path }}
+            ${{ steps.src.outputs.path }}
           draft: false
           prerelease: false
         env:
