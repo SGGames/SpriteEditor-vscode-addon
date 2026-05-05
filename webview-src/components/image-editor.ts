@@ -160,13 +160,13 @@ export class ImageEditor extends LitElement {
   }
 
   _onMouseDown(ev: MouseEvent) {
-    if (!this.canvas) return;
+    if (!this.canvas) { return; }
     const rect = this.canvas.getBoundingClientRect();
     this.cropStart = { x: Math.round(ev.clientX - rect.left), y: Math.round(ev.clientY - rect.top) };
     this.cropRect = null;
   }
   _onMouseMove(ev: MouseEvent) {
-    if (!this.canvas || !this.cropStart) return;
+    if (!this.canvas || !this.cropStart) { return; }
     const rect = this.canvas.getBoundingClientRect();
     const x = Math.round(ev.clientX - rect.left); const y = Math.round(ev.clientY - rect.top);
     const sx = Math.min(this.cropStart.x, x); const sy = Math.min(this.cropStart.y, y);
@@ -177,7 +177,7 @@ export class ImageEditor extends LitElement {
   _onMouseUp() { this.cropStart = null; }
 
   _applyCrop() {
-    if (!this.cropRect || !this.canvas || !this.ctx) return;
+    if (!this.cropRect || !this.canvas || !this.ctx) { return; }
     const tmp = document.createElement('canvas');
     tmp.width = this.cropRect.w; tmp.height = this.cropRect.h;
     const tctx = tmp.getContext('2d')!;
@@ -188,7 +188,7 @@ export class ImageEditor extends LitElement {
   }
 
   _save() {
-    if (!this.canvas) return;
+    if (!this.canvas) { return; }
     const dataUrl = this.canvas.toDataURL('image/png');
     (window as any).acquireVsCodeApi().postMessage({ type: 'saveEditedImage', dataUrl, name: this.name });
   }

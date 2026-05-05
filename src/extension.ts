@@ -499,6 +499,11 @@ export function activate(context: vscode.ExtensionContext) {
 					} catch { /* if patching fails, open anyway */ }
 				}
 
+				if (!atlasPath) {
+					vscode.window.showErrorMessage('Could not resolve or create an atlas file for this image.');
+					return;
+				}
+
 				await vscode.commands.executeCommand(
 					'vscode.openWith',
 					vscode.Uri.file(atlasPath),

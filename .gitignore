@@ -1,5 +1,39 @@
-out
-dist
-node_modules
-.vscode-test/
+node_modules/
+
+# Build outputs
+dist/
+out/
+webview/*.map
+
+# Packaging artifacts
 *.vsix
+
+# VS Code / test harness
+.vscode-test/
+.vscode-test/**
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment/local config
+.env
+.env.*
+
+# Local docs-site build/cache
+docs/_site/
+docs/.jekyll-cache/
+docs/.sass-cache/
+docs/.bundle/
+docs/vendor/
+
+# TypeScript build metadata
+*.tsbuildinfo
+
+.env

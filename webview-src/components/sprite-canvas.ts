@@ -1,4 +1,12 @@
 import { LitElement, html, css } from 'lit';
+import {
+  computeSelectionBBox,
+  getGroupHandleAt,
+  getResizeHandle,
+  handlesForBBox,
+  rotateHandleForBBox,
+  rotatePoint
+} from '../utils/sprite-canvas-geometry';
 
 export class SpriteCanvas extends LitElement {
   static properties = {
@@ -132,14 +140,14 @@ export class SpriteCanvas extends LitElement {
       }
       // draw transform box / handles for selection
       if (this.selectedNames && this.selectedNames.length) {
-        const bbox = this._computeSelectionBBox();
+        const bbox = computeSelectionBBox(this.data?.frames, this.selectedNames);
         if (bbox) {
           this.ctx.setLineDash([4,4]);
           this.ctx.strokeStyle = '#ff8800';
           this.ctx.lineWidth = 1.5;
           this.ctx.strokeRect(bbox.left, bbox.top, bbox.right - bbox.left, bbox.bottom - bbox.top);
           // draw handles
-          const handles = this._handlesForBBox(bbox);
+          const handles = handlesForBBox(bbox);
           for (const h of handles) {
             this.ctx.setLineDash([]);
             this.ctx.fillStyle = '#fff';
@@ -151,7 +159,7 @@ export class SpriteCanvas extends LitElement {
             this.ctx.stroke();
           }
           if (this.transformMode) {
-            const rh = this._rotateHandleForBBox(bbox);
+            const rh = rotateHandleForBBox(bbox);
             this.ctx.beginPath();
             this.ctx.fillStyle = '#fff';
             this.ctx.strokeStyle = '#ff8800';
@@ -269,7 +277,7 @@ export class SpriteCanvas extends LitElement {
           { x: orig.x + orig.w, y: orig.y },
           { x: orig.x + orig.w, y: orig.y + orig.h },
           { x: orig.x, y: orig.y + orig.h }
-        ].map(p => this._rotatePoint(p, center, delta));
+        ].map(p => rotatePoint(p, center, delta));
         const xs = pts.map(p => p.x);
         const ys = pts.map(p => p.y);
         const minX = Math.min(...xs);
@@ -479,9 +487,9 @@ export class SpriteCanvas extends LitElement {
     this.dragStart = { x, y };
     this.isDragging = false;
     if (this.transformMode) {
-      const bbox = this._computeSelectionBBox();
+      const bbox = computeSelectionBBox(this.data?.frames, this.selectedNames);
       if (!bbox || !this.selectedNames.length) { return; }
-      const rh = this._rotateHandleForBBox(bbox);
+      const rh = rotateHandleForBBox(bbox);
       if (Math.abs(x - rh.x) <= 10 && Math.abs(y - rh.y) <= 10) {
         this.dragMode = 'rotate';
         this.rotationCenter = { x: (bbox.left + bbox.right) / 2, y: (bbox.top + bbox.bottom) / 2 };
@@ -491,7 +499,7 @@ export class SpriteCanvas extends LitElement {
         return;
       }
       if (x >= bbox.left && x <= bbox.right && y >= bbox.top && y <= bbox.bottom) {
-        const gh = this._getGroupHandleAt(x, y, bbox);
+        const gh = getGroupHandleAt(x, y, bbox);
         if (gh) {
           this.resizeHandle = gh;
           this.dragMode = 'resize';
@@ -515,11 +523,11 @@ export class SpriteCanvas extends LitElement {
     const names = Object.keys(this.data.frames || {});
     let overFrame = false;
     // group bbox
-    const bbox = this._computeSelectionBBox();
+    const bbox = computeSelectionBBox(this.data?.frames, this.selectedNames);
     if (bbox && this.selectedNames.length > 1 && x >= bbox.left && x <= bbox.right && y >= bbox.top && y <= bbox.bottom) {
       overFrame = true;
       // check group handle
-      const gh = this._getGroupHandleAt(x, y, bbox);
+      const gh = getGroupHandleAt(x, y, bbox);
       if (gh) {
         this.resizeHandle = gh;
         this.dragMode = 'resize';
@@ -542,7 +550,7 @@ export class SpriteCanvas extends LitElement {
           overFrame = true;
           if (this.selectedNames.length === 1 && this.selectedNames[0] === name) {
             // Check if over handle for resize
-            this.resizeHandle = this.getResizeHandle(x, y, fr);
+            this.resizeHandle = getResizeHandle(x, y, fr);
             this.dragMode = this.resizeHandle ? 'resize' : 'move';
             if (this.dragMode === 'move' || this.dragMode === 'resize') {
               this.initialFramesSnapshot = {};
@@ -644,86 +652,6 @@ export class SpriteCanvas extends LitElement {
     this.draw();
   }
 
-  // helpers for selection bbox and handles
-  private _computeSelectionBBox() {
-    if (!this.data || !this.data.frames || !this.selectedNames || !this.selectedNames.length) {
-      return null;
-    }
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const name of this.selectedNames) {
-      const fr = this.data.frames[name]?.frame;
-      if (fr) {
-        minX = Math.min(minX, fr.x);
-        minY = Math.min(minY, fr.y);
-        maxX = Math.max(maxX, fr.x + fr.w);
-        maxY = Math.max(maxY, fr.y + fr.h);
-      }
-    }
-    if (!isFinite(minX)) {
-      return null;
-    }
-    return { left: minX, top: minY, right: maxX, bottom: maxY };
-  }
-
-  private _handlesForBBox(bbox: any) {
-    const cx = (bbox.left + bbox.right) / 2;
-    const cy = (bbox.top + bbox.bottom) / 2;
-    return [
-      { name: 'nw', x: bbox.left, y: bbox.top },
-      { name: 'n', x: cx, y: bbox.top },
-      { name: 'ne', x: bbox.right, y: bbox.top },
-      { name: 'e', x: bbox.right, y: cy },
-      { name: 'se', x: bbox.right, y: bbox.bottom },
-      { name: 's', x: cx, y: bbox.bottom },
-      { name: 'sw', x: bbox.left, y: bbox.bottom },
-      { name: 'w', x: bbox.left, y: cy }
-    ];
-  }
-
-  private _getGroupHandleAt(x: number, y: number, bbox: any): string | null {
-    const handles = this._handlesForBBox(bbox);
-    for (const h of handles) {
-      if (Math.abs(x - h.x) < 8 && Math.abs(y - h.y) < 8) {
-        return h.name;
-      }
-    }
-    return null;
-  }
-
-  private _rotateHandleForBBox(bbox: any) {
-    const cx = (bbox.left + bbox.right) / 2;
-    return { x: cx, y: bbox.top - 24 };
-  }
-
-  private _rotatePoint(p: { x: number; y: number }, center: { x: number; y: number }, angle: number) {
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const dx = p.x - center.x;
-    const dy = p.y - center.y;
-    return {
-      x: center.x + dx * cos - dy * sin,
-      y: center.y + dx * sin + dy * cos
-    };
-  }
-
-  private getResizeHandle(x: number, y: number, fr: any): string | null {
-    const handles = [
-      { name: 'nw', x: fr.x, y: fr.y },
-      { name: 'n', x: fr.x + fr.w / 2, y: fr.y },
-      { name: 'ne', x: fr.x + fr.w, y: fr.y },
-      { name: 'e', x: fr.x + fr.w, y: fr.y + fr.h / 2 },
-      { name: 'se', x: fr.x + fr.w, y: fr.y + fr.h },
-      { name: 's', x: fr.x + fr.w / 2, y: fr.y + fr.h },
-      { name: 'sw', x: fr.x, y: fr.y + fr.h },
-      { name: 'w', x: fr.x, y: fr.y + fr.h / 2 }
-    ];
-    for (const h of handles) {
-      if (Math.abs(x - h.x) < 10 && Math.abs(y - h.y) < 10) {
-        return h.name;
-      }
-    }
-    return null;
-  }
 }
 
 customElements.define('sprite-canvas', SpriteCanvas);

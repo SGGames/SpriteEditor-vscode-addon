@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.webview.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "./**/*.ts"
+  ]
+}

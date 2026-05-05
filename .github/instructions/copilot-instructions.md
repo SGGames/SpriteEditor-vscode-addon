@@ -22,3 +22,12 @@ This is a VS Code extension for editing sprite atlas files with visual frame man
 - Visual editor with frame manipulation (add/remove/move/resize/scale)
 - Export to JSON, plist, or custom formats using templates
 - Real-time preview of changes
+
+## Testing
+- Modern testing framework (e.g. Mocha) for unit and integration tests
+- Test coverage for core functionality and edge cases
+
+## Change Management
+- Use Github and Github Actions for CI/CD
+- Follow semantic versioning for releases
+- Document changes in `CHANGELOG.md` with each release

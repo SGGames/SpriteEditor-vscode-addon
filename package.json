@@ -67,7 +67,8 @@
         {
           "id": "sggspriteeditor.atlasOutline",
           "name": "Sprite Atlas",
-          "contextualTitle": "Sprite Atlas"
+          "contextualTitle": "Sprite Atlas",
+          "icon": "docs/icons/logo.png"
         }
       ]
     },
@@ -102,6 +103,10 @@
     "pretest": "npm run compile-tests && npm run compile && npm run lint",
     "lint": "eslint src",
     "test": "vscode-test",
+    "test:unit": "mocha -r ts-node/register test/unit/**/*.test.ts",
+    "test:ci": "npm run lint && npm run test:unit",
+    "changelog:generate": "conventional-changelog -p angular -i docs/CHANGELOG.md -s -r 0",
+    "changelog:preview": "conventional-changelog -p angular -r 2",
     "vsce:package": "npm run package && vsce package --no-dependencies",
     "vsce:publish": "npm run package && vsce publish --no-dependencies",
     "release:patch": "npm version patch --no-git-tag-version && npm run vsce:publish && git add package.json && git commit -m \"chore: release v$(node -p \"require('./package.json').version\")\" && git tag v$(node -p \"require('./package.json').version\") && git push origin master --follow-tags",
@@ -117,7 +122,10 @@
     "@typescript-eslint/parser": "^8.45.0",
     "@vscode/test-cli": "^0.0.11",
     "@vscode/test-electron": "^2.5.2",
+    "conventional-changelog": "^7.1.0",
     "eslint": "^9.36.0",
+    "mocha": "^11.7.4",
+    "ts-node": "^10.9.2",
     "ts-loader": "^9.5.4",
     "typescript": "^5.9.3",
     "webpack": "^5.102.0",

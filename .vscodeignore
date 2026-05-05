@@ -1,14 +1,27 @@
+# Dev tooling
 .vscode/**
 .vscode-test/**
+.github/**
 out/**
 node_modules/**
 src/**
+webview-src/**
 .gitignore
 .yarnrc
 webpack.config.js
-vsc-extension-quickstart.md
-**/tsconfig.json
-**/eslint.config.mjs
+eslint.config.mjs
+**/tsconfig*.json
 **/*.map
 **/*.ts
 **/.vscode-test.*
+
+# Test fixtures
+test.atlas.json
+
+# Docs — keep only the extension icon PNG and the README screenshot
+docs/**
+!docs/icons/logo.png
+!docs/screenshots/Screenshot-01.png
+
+# Build info files
+*.tsbuildinfo

@@ -25,11 +25,14 @@ export class PlistParser {
             meta.size = { w: parseInt(sizeMatch[1], 10), h: parseInt(sizeMatch[2], 10) };
         }
 
-        // Extract frames
-        const frameRegex = /<key>(.*?)<\/key>\s*<dict>\s*<key>frame<\/key>\s*<string>\{(\d+),(\d+)\},\{(\d+),(\d+)\}<\/string>\s*<\/dict>/gs;
+        // Extract only the <frames> dictionary block first, then parse each frame entry.
+        const framesBlockMatch = /<key>frames<\/key>\s*<dict>([\s\S]*?)<\/dict>\s*<key>metadata<\/key>/s.exec(text);
+        const framesBlock = framesBlockMatch ? framesBlockMatch[1] : '';
+
+        const frameRegex = /<key>([^<]+)<\/key>\s*<dict>\s*<key>frame<\/key>\s*<string>\{\{(\d+),(\d+)\},\{(\d+),(\d+)\}\}<\/string>\s*<\/dict>/gs;
         let m: RegExpExecArray | null;
-        while ((m = frameRegex.exec(text)) !== null) {
-            const name = m[1];
+        while ((m = frameRegex.exec(framesBlock)) !== null) {
+            const name = m[1].trim();
             const x = parseInt(m[2], 10);
             const y = parseInt(m[3], 10);
             const w = parseInt(m[4], 10);

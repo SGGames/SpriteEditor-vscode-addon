@@ -50,8 +50,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # ── Inject publisher ID ────────────────────────────────────────────────
-      - name: Set publisher in package.json
+      # ── Inject publisher ID (only when secret is explicitly set) ───────────
+      # The publisher field already exists in package.json as 'sggames'.
+      # This step overrides it only when VSCE_PUBLISHER_ID secret is non-empty,
+      # so local builds and forks continue to work without the secret.
+      - name: Override publisher in package.json
+        if: ${{ secrets.VSCE_PUBLISHER_ID != '' }}
         env:
           VSCE_PUBLISHER_ID: ${{ secrets.VSCE_PUBLISHER_ID }}
         run: |
@@ -74,6 +78,10 @@ jobs:
           else
             echo "bump=patch" >> "$GITHUB_OUTPUT"
           fi
+
+      # ── Generate changelog from conventional commits ───────────────────────
+      - name: Generate changelog
+        run: npm run changelog:generate
 
       # ── Apply version bump ─────────────────────────────────────────────────
       - name: Bump version
@@ -105,7 +113,7 @@ jobs:
       # ── Commit version bump and tag ────────────────────────────────────────
       - name: Commit version bump
         run: |
-          git add package.json
+          git add package.json docs/CHANGELOG.md
           git commit -m "chore: release v${{ steps.version.outputs.new_version }} [skip ci]"
           git tag "v${{ steps.version.outputs.new_version }}"
           git push origin master --follow-tags

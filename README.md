@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/icons/logo.svg" width="96" height="96" alt="Sgg-SpriteEditor logo" />
+<img src="docs/icons/logo.png" width="96" height="96" alt="Sgg-SpriteEditor logo" />
 
 # Sgg-SpriteEditor
 
@@ -26,15 +26,15 @@ Sgg-SpriteEditor brings a full sprite atlas editing environment into VS Code. Op
 
 ## Features
 
-| | Feature | Description |
-|:---:|---|---|
-| <img src="docs/icons/icon-atlas.svg" width="22"/> | **Custom Editor** | Native editor for `*.atlas.json`, `*.plist`, `*.atlas.plist`, `*.atlas` |
-| <img src="docs/icons/icon-frame.svg" width="22"/> | **Frame Editing** | Move, resize, rotate, duplicate, delete, and rename frames on the canvas |
-| <img src="docs/icons/icon-transform.svg" width="22"/> | **Transform Tools** | Hand mode, Transform mode, Rectangle multi-select, Create mode |
-| <img src="docs/icons/icon-outline.svg" width="22"/> | **Atlas Outline** | Sidebar tree with lock, visibility, inline rename, and keyboard navigation |
-| <img src="docs/icons/icon-batch.svg" width="22"/> | **Batch Image Process** | Convert (PNG/JPG/WebP) or resize entire image folders in one step |
-| <img src="docs/icons/icon-tools.svg" width="22"/> | **Image Tools** | Smart resize presets, chroma key removal, open external image editor |
-| <img src="docs/icons/icon-export.svg" width="22"/> | **Multi-Format Export** | JSON, Plist, LibGDX Atlas, custom Handlebars templates, PNG unpack |
+| Feature | Description |
+|---|---|
+| 🗂️ **Custom Editor** | Native editor for `*.atlas.json`, `*.plist`, `*.atlas.plist`, `*.atlas` |
+| 🖼️ **Frame Editing** | Move, resize, rotate, duplicate, delete, and rename frames on the canvas |
+| ↔️ **Transform Tools** | Hand mode, Transform mode, Rectangle multi-select, Create mode |
+| 📋 **Atlas Outline** | Sidebar tree with lock, visibility, inline rename, and keyboard navigation |
+| ⚙️ **Batch Image Process** | Convert (PNG/JPG/WebP) or resize entire image folders in one step |
+| 🔧 **Image Tools** | Smart resize presets, chroma key removal, open external image editor |
+| 📤 **Multi-Format Export** | JSON, Plist, LibGDX Atlas, custom Handlebars templates, PNG unpack |
 
 ### Also included
 

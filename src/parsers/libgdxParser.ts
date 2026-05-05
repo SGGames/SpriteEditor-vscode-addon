@@ -23,21 +23,24 @@ export class LibGdxParser {
      * Parse LibGDX .atlas format to SpriteAtlas
      */
     static parseLibGdxToSpriteAtlas(text: string): SpriteAtlas {
-        const lines = text.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+        const lines = text
+            .split('\n')
+            .map(line => line.replace(/\r$/, ''))
+            .filter(line => line.trim().length > 0);
         const frames: Record<string, SpriteFrame> = {};
         let meta: any = { size: { w: 0, h: 0 }, image: '' };
         
         let i = 0;
         
         // Parse header - first line should be the image filename
-        if (i < lines.length && lines[i].endsWith('.png')) {
-            meta.image = lines[i];
+        if (i < lines.length && lines[i].trim().endsWith('.png')) {
+            meta.image = lines[i].trim();
             i++;
         }
         
         // Parse atlas metadata
         while (i < lines.length) {
-            const line = lines[i];
+            const line = lines[i].trim();
             
             if (line.startsWith('size:')) {
                 const sizeMatch = line.match(/size:\s*(\d+),\s*(\d+)/);
@@ -56,14 +59,14 @@ export class LibGdxParser {
         
         // Parse frames
         while (i < lines.length) {
-            const frameName = lines[i];
+            const frameName = lines[i].trim();
             i++;
             
             let x = 0, y = 0, w = 0, h = 0;
             
             // Parse frame properties
-            while (i < lines.length && lines[i].startsWith('  ')) {
-                const line = lines[i].substring(2); // Remove leading spaces
+            while (i < lines.length && /^\s+/.test(lines[i])) {
+                const line = lines[i].trim();
                 
                 if (line.startsWith('xy:')) {
                     const xyMatch = line.match(/xy:\s*(\d+),\s*(\d+)/);
