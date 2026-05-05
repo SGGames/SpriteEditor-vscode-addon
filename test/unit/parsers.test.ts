@@ -1,4 +1,7 @@
-import assert from 'node:assert/strict';
+/// <reference types="node" />
+/// <reference types="mocha" />
+
+import { strict as assert } from 'assert';
 import { describe, it } from 'mocha';
 import { AtlasParserFactory } from '../../src/parsers/atlasParserFactory';
 import { JsonParser } from '../../src/parsers/jsonParser';

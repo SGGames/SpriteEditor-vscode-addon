@@ -15,17 +15,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _properties_panel__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(10);
 /* harmony import */ var _sprite_canvas__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(11);
 /* harmony import */ var _image_editor__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(13);
-/* harmony import */ var _dialogs_export_dialog__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(14);
-/* harmony import */ var _dialogs_scale_dialog__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(16);
-/* harmony import */ var _dialogs_help_dialog__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(17);
-/* harmony import */ var _dialogs_unpack_dialog__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(18);
-/* harmony import */ var _dialogs_split_dialog__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(19);
-/* harmony import */ var _dialogs_settings_dialog__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(20);
-/* harmony import */ var _dialogs_convert_dialog__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(21);
-/* harmony import */ var _dialogs_resize_dialog__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(22);
-/* harmony import */ var _dialogs_edit_dialog__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(23);
-/* harmony import */ var _dialogs_chroma_key_dialog__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(24);
-/* harmony import */ var _dialogs_batch_rename_dialog__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(25);
+/* harmony import */ var _dialogs_export_dialog__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(12);
+/* harmony import */ var _dialogs_scale_dialog__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(15);
+/* harmony import */ var _dialogs_help_dialog__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(16);
+/* harmony import */ var _dialogs_unpack_dialog__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(17);
+/* harmony import */ var _dialogs_split_dialog__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(18);
+/* harmony import */ var _dialogs_settings_dialog__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(19);
+/* harmony import */ var _dialogs_convert_dialog__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(20);
+/* harmony import */ var _dialogs_resize_dialog__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(21);
+/* harmony import */ var _dialogs_edit_dialog__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(22);
+/* harmony import */ var _dialogs_chroma_key_dialog__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(23);
+/* harmony import */ var _dialogs_batch_rename_dialog__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(24);
 
 
 
@@ -2551,7 +2551,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   SpriteCanvas: () => (/* binding */ SpriteCanvas)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _utils_sprite_canvas_geometry__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(12);
+/* harmony import */ var _utils_sprite_canvas_geometry__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(25);
 
 
 class SpriteCanvas extends lit__WEBPACK_IMPORTED_MODULE_0__.LitElement {
@@ -3336,91 +3336,72 @@ customElements.define('sprite-canvas', SpriteCanvas);
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   computeSelectionBBox: () => (/* binding */ computeSelectionBBox),
-/* harmony export */   getGroupHandleAt: () => (/* binding */ getGroupHandleAt),
-/* harmony export */   getResizeHandle: () => (/* binding */ getResizeHandle),
-/* harmony export */   handlesForBBox: () => (/* binding */ handlesForBBox),
-/* harmony export */   rotateHandleForBBox: () => (/* binding */ rotateHandleForBBox),
-/* harmony export */   rotatePoint: () => (/* binding */ rotatePoint)
+/* harmony export */   ExportDialog: () => (/* binding */ ExportDialog)
 /* harmony export */ });
-function computeSelectionBBox(frames, selectedNames) {
-    var _a;
-    if (!frames || !(selectedNames === null || selectedNames === void 0 ? void 0 : selectedNames.length)) {
-        return null;
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
+// @ts-ignore
+
+
+class ExportDialog extends lit__WEBPACK_IMPORTED_MODULE_0__.LitElement {
+    constructor() {
+        super(...arguments);
+        this.open = false;
+        this.format = 'json';
+        this._format = 'json';
+        this._keyHandler = (e) => { if (e.key === 'Escape' && this.open)
+            this._close(); };
     }
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (const name of selectedNames) {
-        const fr = (_a = frames[name]) === null || _a === void 0 ? void 0 : _a.frame;
-        if (!fr) {
-            continue;
-        }
-        minX = Math.min(minX, fr.x);
-        minY = Math.min(minY, fr.y);
-        maxX = Math.max(maxX, fr.x + fr.w);
-        maxY = Math.max(maxY, fr.y + fr.h);
-    }
-    if (!isFinite(minX)) {
-        return null;
-    }
-    return { left: minX, top: minY, right: maxX, bottom: maxY };
-}
-function handlesForBBox(bbox) {
-    const cx = (bbox.left + bbox.right) / 2;
-    const cy = (bbox.top + bbox.bottom) / 2;
-    return [
-        { name: 'nw', x: bbox.left, y: bbox.top },
-        { name: 'n', x: cx, y: bbox.top },
-        { name: 'ne', x: bbox.right, y: bbox.top },
-        { name: 'e', x: bbox.right, y: cy },
-        { name: 'se', x: bbox.right, y: bbox.bottom },
-        { name: 's', x: cx, y: bbox.bottom },
-        { name: 'sw', x: bbox.left, y: bbox.bottom },
-        { name: 'w', x: bbox.left, y: cy }
-    ];
-}
-function getGroupHandleAt(x, y, bbox) {
-    for (const h of handlesForBBox(bbox)) {
-        if (Math.abs(x - h.x) < 8 && Math.abs(y - h.y) < 8) {
-            return h.name;
+    updated(changed) {
+        if ((changed.has('open') && this.open) || changed.has('format')) {
+            if (this.format) {
+                this._format = this.format;
+            }
         }
     }
-    return null;
-}
-function rotateHandleForBBox(bbox) {
-    const cx = (bbox.left + bbox.right) / 2;
-    return { x: cx, y: bbox.top - 24 };
-}
-function rotatePoint(p, center, angle) {
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const dx = p.x - center.x;
-    const dy = p.y - center.y;
-    return {
-        x: center.x + dx * cos - dy * sin,
-        y: center.y + dx * sin + dy * cos
-    };
-}
-function getResizeHandle(x, y, fr) {
-    const handles = [
-        { name: 'nw', x: fr.x, y: fr.y },
-        { name: 'n', x: fr.x + fr.w / 2, y: fr.y },
-        { name: 'ne', x: fr.x + fr.w, y: fr.y },
-        { name: 'e', x: fr.x + fr.w, y: fr.y + fr.h / 2 },
-        { name: 'se', x: fr.x + fr.w, y: fr.y + fr.h },
-        { name: 's', x: fr.x + fr.w / 2, y: fr.y + fr.h },
-        { name: 'sw', x: fr.x, y: fr.y + fr.h },
-        { name: 'w', x: fr.x, y: fr.y + fr.h / 2 }
-    ];
-    for (const h of handles) {
-        if (Math.abs(x - h.x) < 10 && Math.abs(y - h.y) < 10) {
-            return h.name;
-        }
+    connectedCallback() { super.connectedCallback(); window.addEventListener('keydown', this._keyHandler); }
+    disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener('keydown', this._keyHandler); }
+    render() {
+        if (!this.open)
+            return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+        return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html) `
+      <div class="dialog-overlay" @click=${() => this._close()}>
+        <div class="dialog" @click=${(e) => e.stopPropagation()}>
+          <div class="dialog-header">
+            <span class="dialog-title">Export Frames</span>
+            <button class="dialog-close" @click=${() => this._close()}>&times;</button>
+          </div>
+          <div class="dialog-content">
+            <div style="margin-bottom:12px;">
+              <label style="display:block;margin-bottom:6px;">Format</label>
+              <select .value=${this._format} @change=${(e) => { this._format = e.target.value; }}>
+                <option value="json">JSON (Pixi/Phaser)</option>
+                <option value="plist">Plist (Cocos2d)</option>
+                <option value="libgdx">LibGDX Atlas</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+          </div>
+          <div class="dialog-footer">
+            <button @click=${() => this._close()}>Cancel</button>
+            <button @click=${() => this._save()}>Save</button>
+          </div>
+        </div>
+      </div>`;
     }
-    return null;
+    _close() { this.dispatchEvent(new CustomEvent('dialog-close')); }
+    _save() {
+        this.dispatchEvent(new CustomEvent('export-save', { detail: this._format }));
+        this._close();
+    }
 }
+ExportDialog.properties = {
+    open: { type: Boolean },
+    format: { type: String },
+    _format: { attribute: false },
+};
+ExportDialog.styles = _dialog_styles__WEBPACK_IMPORTED_MODULE_1__.dialogStyles;
+customElements.define('export-dialog', ExportDialog);
 
 
 /***/ }),
@@ -3666,80 +3647,6 @@ customElements.define('image-editor', ImageEditor);
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   ExportDialog: () => (/* binding */ ExportDialog)
-/* harmony export */ });
-/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
-// @ts-ignore
-
-
-class ExportDialog extends lit__WEBPACK_IMPORTED_MODULE_0__.LitElement {
-    constructor() {
-        super(...arguments);
-        this.open = false;
-        this.format = 'json';
-        this._format = 'json';
-        this._keyHandler = (e) => { if (e.key === 'Escape' && this.open)
-            this._close(); };
-    }
-    updated(changed) {
-        if ((changed.has('open') && this.open) || changed.has('format')) {
-            if (this.format) {
-                this._format = this.format;
-            }
-        }
-    }
-    connectedCallback() { super.connectedCallback(); window.addEventListener('keydown', this._keyHandler); }
-    disconnectedCallback() { super.disconnectedCallback(); window.removeEventListener('keydown', this._keyHandler); }
-    render() {
-        if (!this.open)
-            return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
-        return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html) `
-      <div class="dialog-overlay" @click=${() => this._close()}>
-        <div class="dialog" @click=${(e) => e.stopPropagation()}>
-          <div class="dialog-header">
-            <span class="dialog-title">Export Frames</span>
-            <button class="dialog-close" @click=${() => this._close()}>&times;</button>
-          </div>
-          <div class="dialog-content">
-            <div style="margin-bottom:12px;">
-              <label style="display:block;margin-bottom:6px;">Format</label>
-              <select .value=${this._format} @change=${(e) => { this._format = e.target.value; }}>
-                <option value="json">JSON (Pixi/Phaser)</option>
-                <option value="plist">Plist (Cocos2d)</option>
-                <option value="libgdx">LibGDX Atlas</option>
-                <option value="custom">Custom</option>
-              </select>
-            </div>
-          </div>
-          <div class="dialog-footer">
-            <button @click=${() => this._close()}>Cancel</button>
-            <button @click=${() => this._save()}>Save</button>
-          </div>
-        </div>
-      </div>`;
-    }
-    _close() { this.dispatchEvent(new CustomEvent('dialog-close')); }
-    _save() {
-        this.dispatchEvent(new CustomEvent('export-save', { detail: this._format }));
-        this._close();
-    }
-}
-ExportDialog.properties = {
-    open: { type: Boolean },
-    format: { type: String },
-    _format: { attribute: false },
-};
-ExportDialog.styles = _dialog_styles__WEBPACK_IMPORTED_MODULE_1__.dialogStyles;
-customElements.define('export-dialog', ExportDialog);
-
-
-/***/ }),
-/* 15 */
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   dialogStyles: () => (/* binding */ dialogStyles)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
@@ -3833,7 +3740,7 @@ const dialogStyles = (0,lit__WEBPACK_IMPORTED_MODULE_0__.css) `
 
 
 /***/ }),
-/* 16 */
+/* 15 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -3841,7 +3748,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   ScaleDialog: () => (/* binding */ ScaleDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -3918,7 +3825,7 @@ customElements.define('scale-dialog', ScaleDialog);
 
 
 /***/ }),
-/* 17 */
+/* 16 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -3926,7 +3833,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   HelpDialog: () => (/* binding */ HelpDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -3972,7 +3879,7 @@ customElements.define('help-dialog', HelpDialog);
 
 
 /***/ }),
-/* 18 */
+/* 17 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -3980,7 +3887,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   UnpackDialog: () => (/* binding */ UnpackDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -4042,7 +3949,7 @@ customElements.define('unpack-dialog', UnpackDialog);
 
 
 /***/ }),
-/* 19 */
+/* 18 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4050,7 +3957,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   SplitDialog: () => (/* binding */ SplitDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -4144,7 +4051,7 @@ customElements.define('split-dialog', SplitDialog);
 
 
 /***/ }),
-/* 20 */
+/* 19 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4152,7 +4059,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   SettingsDialog: () => (/* binding */ SettingsDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -4292,7 +4199,7 @@ customElements.define('settings-dialog', SettingsDialog);
 
 
 /***/ }),
-/* 21 */
+/* 20 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4300,7 +4207,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   ConvertDialog: () => (/* binding */ ConvertDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -4353,7 +4260,7 @@ customElements.define('convert-dialog', ConvertDialog);
 
 
 /***/ }),
-/* 22 */
+/* 21 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4361,7 +4268,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   ResizeDialog: () => (/* binding */ ResizeDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -4420,7 +4327,7 @@ customElements.define('resize-dialog', ResizeDialog);
 
 
 /***/ }),
-/* 23 */
+/* 22 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4428,7 +4335,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   EditDialog: () => (/* binding */ EditDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -4473,7 +4380,7 @@ customElements.define('edit-dialog', EditDialog);
 
 
 /***/ }),
-/* 24 */
+/* 23 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4481,7 +4388,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   ChromaKeyDialog: () => (/* binding */ ChromaKeyDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -4641,7 +4548,7 @@ customElements.define('chroma-key-dialog', ChromaKeyDialog);
 
 
 /***/ }),
-/* 25 */
+/* 24 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4649,7 +4556,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   BatchRenameDialog: () => (/* binding */ BatchRenameDialog)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
-/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(15);
+/* harmony import */ var _dialog_styles__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(14);
 // @ts-ignore
 
 
@@ -4729,6 +4636,99 @@ BatchRenameDialog.properties = {
 };
 BatchRenameDialog.styles = _dialog_styles__WEBPACK_IMPORTED_MODULE_1__.dialogStyles;
 customElements.define('batch-rename-dialog', BatchRenameDialog);
+
+
+/***/ }),
+/* 25 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   computeSelectionBBox: () => (/* binding */ computeSelectionBBox),
+/* harmony export */   getGroupHandleAt: () => (/* binding */ getGroupHandleAt),
+/* harmony export */   getResizeHandle: () => (/* binding */ getResizeHandle),
+/* harmony export */   handlesForBBox: () => (/* binding */ handlesForBBox),
+/* harmony export */   rotateHandleForBBox: () => (/* binding */ rotateHandleForBBox),
+/* harmony export */   rotatePoint: () => (/* binding */ rotatePoint)
+/* harmony export */ });
+function computeSelectionBBox(frames, selectedNames) {
+    var _a;
+    if (!frames || !(selectedNames === null || selectedNames === void 0 ? void 0 : selectedNames.length)) {
+        return null;
+    }
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const name of selectedNames) {
+        const fr = (_a = frames[name]) === null || _a === void 0 ? void 0 : _a.frame;
+        if (!fr) {
+            continue;
+        }
+        minX = Math.min(minX, fr.x);
+        minY = Math.min(minY, fr.y);
+        maxX = Math.max(maxX, fr.x + fr.w);
+        maxY = Math.max(maxY, fr.y + fr.h);
+    }
+    if (!isFinite(minX)) {
+        return null;
+    }
+    return { left: minX, top: minY, right: maxX, bottom: maxY };
+}
+function handlesForBBox(bbox) {
+    const cx = (bbox.left + bbox.right) / 2;
+    const cy = (bbox.top + bbox.bottom) / 2;
+    return [
+        { name: 'nw', x: bbox.left, y: bbox.top },
+        { name: 'n', x: cx, y: bbox.top },
+        { name: 'ne', x: bbox.right, y: bbox.top },
+        { name: 'e', x: bbox.right, y: cy },
+        { name: 'se', x: bbox.right, y: bbox.bottom },
+        { name: 's', x: cx, y: bbox.bottom },
+        { name: 'sw', x: bbox.left, y: bbox.bottom },
+        { name: 'w', x: bbox.left, y: cy }
+    ];
+}
+function getGroupHandleAt(x, y, bbox) {
+    for (const h of handlesForBBox(bbox)) {
+        if (Math.abs(x - h.x) < 8 && Math.abs(y - h.y) < 8) {
+            return h.name;
+        }
+    }
+    return null;
+}
+function rotateHandleForBBox(bbox) {
+    const cx = (bbox.left + bbox.right) / 2;
+    return { x: cx, y: bbox.top - 24 };
+}
+function rotatePoint(p, center, angle) {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const dx = p.x - center.x;
+    const dy = p.y - center.y;
+    return {
+        x: center.x + dx * cos - dy * sin,
+        y: center.y + dx * sin + dy * cos
+    };
+}
+function getResizeHandle(x, y, fr) {
+    const handles = [
+        { name: 'nw', x: fr.x, y: fr.y },
+        { name: 'n', x: fr.x + fr.w / 2, y: fr.y },
+        { name: 'ne', x: fr.x + fr.w, y: fr.y },
+        { name: 'e', x: fr.x + fr.w, y: fr.y + fr.h / 2 },
+        { name: 'se', x: fr.x + fr.w, y: fr.y + fr.h },
+        { name: 's', x: fr.x + fr.w / 2, y: fr.y + fr.h },
+        { name: 'sw', x: fr.x, y: fr.y + fr.h },
+        { name: 'w', x: fr.x, y: fr.y + fr.h / 2 }
+    ];
+    for (const h of handles) {
+        if (Math.abs(x - h.x) < 10 && Math.abs(y - h.y) < 10) {
+            return h.name;
+        }
+    }
+    return null;
+}
 
 
 /***/ })
