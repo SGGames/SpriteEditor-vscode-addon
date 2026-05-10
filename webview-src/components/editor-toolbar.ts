@@ -8,7 +8,8 @@ export class EditorToolbar extends LitElement {
     transformMode: { type: Boolean },
     guidelineToolMode: { type: Boolean },
     guidelineAddMode: { type: String },
-    createMode: { type: Boolean }
+    createMode: { type: Boolean },
+    zoom: { type: Number }
   } as any;
   static styles = css`
     :host {
@@ -99,9 +100,18 @@ export class EditorToolbar extends LitElement {
       color: var(--vscode-textLink-foreground, #4da3ff);
       font-weight: 700;
     }
+    .zoom-label {
+      display: inline-block;
+      min-width: 40px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--vscode-descriptionForeground);
+      user-select: none;
+    }
   `;
 
   multiCount: number = 0;
+  zoom: number = 1.0;
   rectangleSelectEnabled: boolean = false;
   handMode: boolean = false;
   transformMode: boolean = false;
@@ -160,6 +170,13 @@ export class EditorToolbar extends LitElement {
           <div class="group">
             <button @click=${() => this.dispatchEvent(new CustomEvent('undo'))}>↶</button>
             <button @click=${() => this.dispatchEvent(new CustomEvent('redo'))}>↷</button>
+          </div>
+          <div class="group">
+            <button title="Zoom Out (Ctrl+−)" @click=${() => this.dispatchEvent(new CustomEvent('zoom-out'))}>−</button>
+            <span class="zoom-label">${Math.round(this.zoom * 100)}%</span>
+            <button title="Zoom In (Ctrl+=)" @click=${() => this.dispatchEvent(new CustomEvent('zoom-in'))}>+</button>
+            <button title="Reset to 100% (Ctrl+0)" @click=${() => this.dispatchEvent(new CustomEvent('zoom-reset'))}>1:1</button>
+            <button title="Fit to View" @click=${() => this.dispatchEvent(new CustomEvent('zoom-fit'))}>⊡</button>
           </div>
           <div class="group">
             <button title="Save (Ctrl+S)" @click=${() => this.dispatchEvent(new CustomEvent('save'))}>💾 Save</button>
