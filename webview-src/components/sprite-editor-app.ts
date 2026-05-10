@@ -180,12 +180,18 @@ export class SpriteEditorApp extends LitElement {
   private resizingSide: 'left' | 'right' | null = null;
   private resizeStartX: number = 0;
   private resizeStartWidth: number = 0;
+  private zoomLevel: number = 1.0;
 
     constructor() {
     super();
     window.addEventListener('message', this.onMessage.bind(this));
     window.addEventListener('keydown', (ev: KeyboardEvent) => {
       if ((ev.ctrlKey || ev.metaKey) && ev.key === 's') { ev.preventDefault(); this.onSave(); }
+      if (ev.ctrlKey || ev.metaKey) {
+        if (ev.key === '=' || ev.key === '+') { ev.preventDefault(); this.onZoomIn(); }
+        else if (ev.key === '-') { ev.preventDefault(); this.onZoomOut(); }
+        else if (ev.key === '0') { ev.preventDefault(); this.onZoomReset(); }
+      }
     });
     window.addEventListener('mousemove', (ev: MouseEvent) => this.onGlobalMouseMove(ev));
     window.addEventListener('mouseup', () => this.onGlobalMouseUp());
@@ -203,10 +209,25 @@ export class SpriteEditorApp extends LitElement {
     this.requestUpdate();
   }
 
+  private onZoomIn() { this.zoomLevel = Math.min(4.0, this.zoomLevel * 1.25); this.requestUpdate(); }
+  private onZoomOut() { this.zoomLevel = Math.max(0.1, this.zoomLevel / 1.25); this.requestUpdate(); }
+  private onZoomReset() { this.zoomLevel = 1.0; this.requestUpdate(); }
+  private onZoomChange(e: CustomEvent) { this.zoomLevel = e.detail; this.requestUpdate(); }
+  private onZoomFit() {
+    const container = this.shadowRoot?.querySelector('.canvas-container') as HTMLElement;
+    const imgW = this.pngImageW || this.metaImageW;
+    const imgH = this.pngImageH || this.metaImageH;
+    if (!container || !imgW || !imgH) { return; }
+    const sx = (container.clientWidth - 20) / imgW;
+    const sy = (container.clientHeight - 20) / imgH;
+    this.zoomLevel = Math.max(0.1, Math.min(4.0, Math.min(sx, sy)));
+    this.requestUpdate();
+  }
+
   render() {
     return html`
       <div id="app">
-        <editor-toolbar .multiCount=${this.selectedNames.length} .rectangleSelectEnabled=${this.rectangleSelectEnabled} .handMode=${this.handMode} .transformMode=${this.transformMode} .guidelineToolMode=${this.guidelineToolMode} .guidelineAddMode=${this.guidelineAddMode} .createMode=${this.createMode} @toggle-rect-select=${() => this.onToggleRectSelect()} @toggle-transform-mode=${() => this.onToggleTransformMode()} @toggle-guideline-tool=${() => this.onToggleGuidelineTool()} @set-guideline-add-mode=${(e: any) => { this.guidelineAddMode = e.detail; this.requestUpdate(); }} @toggle-create-mode=${() => this.onToggleCreateMode()} @save=${() => this.onSave()} @add-frame="${this.onAddFrame}" @delete-frame="${this.onDeleteFrame}" @duplicate-frame="${this.onDuplicateFrame}" @undo="${this.onUndo}" @redo="${this.onRedo}" @align=${(e: any) => this.onAlign(e)} @open-export-dialog=${() => this.onOpenExportDialog()} @open-unpack-dialog=${() => this.onOpenUnpackDialog()} @open-split-dialog=${() => this.onOpenSplitDialog()} @open-convert-dialog=${() => this.onOpenConvertDialog()} @open-resize-dialog=${() => this.onOpenResizeDialog()} @open-edit-dialog=${() => this.onOpenEditDialog()} @open-batch-rename=${() => { this.batchRenameDialogOpen = true; this.requestUpdate(); }} @open-settings=${() => this.onOpenSettingsDialog()} @open-help=${() => { this.helpDialogOpen = true; this.requestUpdate(); }} @scale-to-png=${() => this.onOpenScaleDialog()} @select-all=${() => this.onSelectAll()} @deselect-all=${() => this.onDeselectAll()} @mode-toggle=${() => this.onModeToggle()}></editor-toolbar>
+        <editor-toolbar .multiCount=${this.selectedNames.length} .rectangleSelectEnabled=${this.rectangleSelectEnabled} .handMode=${this.handMode} .transformMode=${this.transformMode} .guidelineToolMode=${this.guidelineToolMode} .guidelineAddMode=${this.guidelineAddMode} .createMode=${this.createMode} @toggle-rect-select=${() => this.onToggleRectSelect()} @toggle-transform-mode=${() => this.onToggleTransformMode()} @toggle-guideline-tool=${() => this.onToggleGuidelineTool()} @set-guideline-add-mode=${(e: any) => { this.guidelineAddMode = e.detail; this.requestUpdate(); }} @toggle-create-mode=${() => this.onToggleCreateMode()} @save=${() => this.onSave()} @add-frame="${this.onAddFrame}" @delete-frame="${this.onDeleteFrame}" @duplicate-frame="${this.onDuplicateFrame}" @undo="${this.onUndo}" @redo="${this.onRedo}" @align=${(e: any) => this.onAlign(e)} @open-export-dialog=${() => this.onOpenExportDialog()} @open-unpack-dialog=${() => this.onOpenUnpackDialog()} @open-split-dialog=${() => this.onOpenSplitDialog()} @open-convert-dialog=${() => this.onOpenConvertDialog()} @open-resize-dialog=${() => this.onOpenResizeDialog()} @open-edit-dialog=${() => this.onOpenEditDialog()} @open-batch-rename=${() => { this.batchRenameDialogOpen = true; this.requestUpdate(); }} @open-settings=${() => this.onOpenSettingsDialog()} @open-help=${() => { this.helpDialogOpen = true; this.requestUpdate(); }} @scale-to-png=${() => this.onOpenScaleDialog()} @select-all=${() => this.onSelectAll()} @deselect-all=${() => this.onDeselectAll()} @mode-toggle=${() => this.onModeToggle()} .zoom=${this.zoomLevel} @zoom-in=${() => this.onZoomIn()} @zoom-out=${() => this.onZoomOut()} @zoom-reset=${() => this.onZoomReset()} @zoom-fit=${() => this.onZoomFit()}></editor-toolbar>
         <div id="editor-container">
           <div class="sidebar left ${this.leftPanelCollapsed ? 'collapsed' : ''}" style="flex: 0 0 ${this.leftPanelCollapsed ? 34 : this.leftPanelWidth}px;">
             <div class="sidebar-header">
@@ -227,7 +248,7 @@ export class SpriteEditorApp extends LitElement {
           <div class="splitter ${this.leftPanelCollapsed ? 'disabled' : ''} ${this.resizingSide === 'left' ? 'active' : ''}" @mousedown=${(e: MouseEvent) => this.onResizeStart('left', e)}></div>
           
           <div class="canvas-container">
-            <sprite-canvas .data=${this.spriteData} .imageUri=${this.imageUri} .selectedName=${this.selectedName} .selectedNames=${this.selectedNames} .rectangleSelectEnabled=${this.rectangleSelectEnabled} .createMode=${this.createMode} .transformMode=${this.transformMode} .guidelineToolMode=${this.guidelineToolMode} .guidelineAddMode=${this.guidelineAddMode} .showGrid=${this.showGrid} .gridSize=${this.gridSize} .backgroundColor=${this.backgroundColor} .showGuideline=${this.showGuideline} .clearGuidelinesNonce=${this.clearGuidelinesNonce} @select-frame=${this.onCanvasSelect} @hover-frame=${(e: any) => { this.handleHover(e.detail); }} @apply-frame=${this.onApplyFrame} @create-frame=${(e: any) => this.onCreateFrame(e)}></sprite-canvas>
+            <sprite-canvas .data=${this.spriteData} .imageUri=${this.imageUri} .selectedName=${this.selectedName} .selectedNames=${this.selectedNames} .rectangleSelectEnabled=${this.rectangleSelectEnabled} .createMode=${this.createMode} .transformMode=${this.transformMode} .guidelineToolMode=${this.guidelineToolMode} .guidelineAddMode=${this.guidelineAddMode} .showGrid=${this.showGrid} .gridSize=${this.gridSize} .backgroundColor=${this.backgroundColor} .showGuideline=${this.showGuideline} .clearGuidelinesNonce=${this.clearGuidelinesNonce} @select-frame=${this.onCanvasSelect} @hover-frame=${(e: any) => { this.handleHover(e.detail); }} @apply-frame=${this.onApplyFrame} @create-frame=${(e: any) => this.onCreateFrame(e)} .zoom=${this.zoomLevel} @zoom-change=${(e: any) => this.onZoomChange(e)}></sprite-canvas>
           </div>
           <div class="splitter ${this.rightPanelCollapsed ? 'disabled' : ''} ${this.resizingSide === 'right' ? 'active' : ''}" @mousedown=${(e: MouseEvent) => this.onResizeStart('right', e)}></div>
           <div class="sidebar right ${this.rightPanelCollapsed ? 'collapsed' : ''}" style="flex: 0 0 ${this.rightPanelCollapsed ? 34 : this.rightPanelWidth}px;">

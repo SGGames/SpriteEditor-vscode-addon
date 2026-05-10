@@ -23,7 +23,8 @@ export class SpriteCanvas extends LitElement {
     backgroundColor: { type: String },
     guidelineToolMode: { type: Boolean },
     guidelineAddMode: { type: String },
-    clearGuidelinesNonce: { type: Number }
+    clearGuidelinesNonce: { type: Number },
+    zoom: { type: Number }
   };
   static styles = css`
     :host { display:block; flex:1; }
@@ -53,6 +54,7 @@ export class SpriteCanvas extends LitElement {
   guidelineToolMode: boolean = false;
   guidelineAddMode: 'x' | 'y' | 'both' = 'both';
   clearGuidelinesNonce: number = 0;
+  zoom: number = 1.0;
   private lastClearGuidelinesNonce: number = 0;
   private vGuides: number[] = [];
   private hGuides: number[] = [];
@@ -76,9 +78,10 @@ export class SpriteCanvas extends LitElement {
 
   render() {
     const gs = Math.max(4, this.gridSize || 20);
+    const scaledGs = gs * this.zoom;
     const bg = this.backgroundColor || '#1e1e1e';
     const style = this.showGrid
-      ? `background-color:${bg};background-image:linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);background-size:${gs}px ${gs}px, ${gs}px ${gs}px;`
+      ? `background-color:${bg};background-image:linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);background-size:${scaledGs}px ${scaledGs}px, ${scaledGs}px ${scaledGs}px;`
       : `background-color:${bg};background-image:none;`;
     return html`<div class="viewport" style="${style}"><canvas id="cv"></canvas></div>`;
   }
@@ -93,6 +96,8 @@ export class SpriteCanvas extends LitElement {
     this.canvas.addEventListener('contextmenu', (ev: MouseEvent) => {
       if (this.guidelineToolMode) { ev.preventDefault(); }
     });
+    const viewport = this.shadowRoot!.querySelector('.viewport') as HTMLElement;
+    viewport.addEventListener('wheel', this.onWheel.bind(this), { passive: false });
     this.draw();
   }
 
@@ -102,16 +107,21 @@ export class SpriteCanvas extends LitElement {
     // size canvas to image/document size if available, otherwise fit host
     const docW = this.img?.naturalWidth || this.data?.meta?.size?.w || this.clientWidth;
     const docH = this.img?.naturalHeight || this.data?.meta?.size?.h || this.clientHeight;
-    c.width = docW;
-    c.height = docH;
-    this.ctx.clearRect(0,0,c.width,c.height);
+    c.width = Math.round(docW * this.zoom);
+    c.height = Math.round(docH * this.zoom);
+    this.ctx.clearRect(0, 0, c.width, c.height);
+    this.ctx.save();
+    this.ctx.scale(this.zoom, this.zoom);
+    // iz: inverse zoom — keeps line widths, dash lengths, and handle sizes
+    // visually constant regardless of zoom level
+    const iz = 1 / this.zoom;
     if (this.imageUri) {
       if (!this.img) {
         this.img = new Image();
         this.img.src = this.imageUri as string;
         await new Promise(res => { this.img!.onload = res; this.img!.onerror = res; });
       }
-      if (this.img) { this.ctx.drawImage(this.img,0,0); }
+      if (this.img) { this.ctx.drawImage(this.img, 0, 0); }
     }
     if (this.data && this.data.frames) {
       for (const [name, f] of Object.entries(this.data.frames)) {
@@ -122,19 +132,19 @@ export class SpriteCanvas extends LitElement {
         if (meta.locked) {
           this.ctx.setLineDash([]);
           this.ctx.strokeStyle = '#888';
-          this.ctx.lineWidth = 2;
+          this.ctx.lineWidth = 2 * iz;
         } else if (this.selectedNames.includes(name)) {
           this.ctx.setLineDash([]);
           this.ctx.strokeStyle = '#ff8800';
-          this.ctx.lineWidth = 3;
+          this.ctx.lineWidth = 3 * iz;
         } else if (name === this.hoveredName) {
-          this.ctx.setLineDash([6,4]);
+          this.ctx.setLineDash([6 * iz, 4 * iz]);
           this.ctx.strokeStyle = '#ffaa00';
-          this.ctx.lineWidth = 2;
+          this.ctx.lineWidth = 2 * iz;
         } else {
           this.ctx.setLineDash([]);
           this.ctx.strokeStyle = '#007acc';
-          this.ctx.lineWidth = 2;
+          this.ctx.lineWidth = 2 * iz;
         }
         this.ctx.strokeRect(fr.x, fr.y, fr.w, fr.h);
       }
@@ -142,19 +152,20 @@ export class SpriteCanvas extends LitElement {
       if (this.selectedNames && this.selectedNames.length) {
         const bbox = computeSelectionBBox(this.data?.frames, this.selectedNames);
         if (bbox) {
-          this.ctx.setLineDash([4,4]);
+          this.ctx.setLineDash([4 * iz, 4 * iz]);
           this.ctx.strokeStyle = '#ff8800';
-          this.ctx.lineWidth = 1.5;
+          this.ctx.lineWidth = 1.5 * iz;
           this.ctx.strokeRect(bbox.left, bbox.top, bbox.right - bbox.left, bbox.bottom - bbox.top);
-          // draw handles
+          // draw handles — size fixed at 12×12 visual px regardless of zoom
+          const hs = 6 * iz;
           const handles = handlesForBBox(bbox);
           for (const h of handles) {
             this.ctx.setLineDash([]);
             this.ctx.fillStyle = '#fff';
             this.ctx.strokeStyle = '#ff8800';
-            this.ctx.lineWidth = 1;
+            this.ctx.lineWidth = 1 * iz;
             this.ctx.beginPath();
-            this.ctx.rect(h.x - 6, h.y - 6, 12, 12);
+            this.ctx.rect(h.x - hs, h.y - hs, hs * 2, hs * 2);
             this.ctx.fill();
             this.ctx.stroke();
           }
@@ -163,8 +174,8 @@ export class SpriteCanvas extends LitElement {
             this.ctx.beginPath();
             this.ctx.fillStyle = '#fff';
             this.ctx.strokeStyle = '#ff8800';
-            this.ctx.lineWidth = 1.5;
-            this.ctx.arc(rh.x, rh.y, 6, 0, Math.PI * 2);
+            this.ctx.lineWidth = 1.5 * iz;
+            this.ctx.arc(rh.x, rh.y, 6 * iz, 0, Math.PI * 2);
             this.ctx.fill();
             this.ctx.stroke();
             this.ctx.beginPath();
@@ -183,17 +194,17 @@ export class SpriteCanvas extends LitElement {
       const ex = this.mouseX; const ey = this.mouseY;
       const minX = Math.min(sx, ex); const minY = Math.min(sy, ey);
       const w = Math.abs(ex - sx); const h = Math.abs(ey - sy);
-      this.ctx.setLineDash([4,4]);
+      this.ctx.setLineDash([4 * iz, 4 * iz]);
       this.ctx.strokeStyle = '#00aa00';
-      this.ctx.lineWidth = 1.5;
+      this.ctx.lineWidth = 1.5 * iz;
       this.ctx.strokeRect(minX, minY, w, h);
     }
     // draw create mode preview rect
     if (this.createMode && this.createRectPreview) {
       const cr = this.createRectPreview;
-      this.ctx.setLineDash([4, 4]);
+      this.ctx.setLineDash([4 * iz, 4 * iz]);
       this.ctx.strokeStyle = '#00cc44';
-      this.ctx.lineWidth = 2;
+      this.ctx.lineWidth = 2 * iz;
       this.ctx.fillStyle = 'rgba(0, 204, 68, 0.12)';
       this.ctx.fillRect(cr.x, cr.y, cr.w, cr.h);
       this.ctx.strokeRect(cr.x, cr.y, cr.w, cr.h);
@@ -201,34 +212,35 @@ export class SpriteCanvas extends LitElement {
     }
     if (this.showGuideline) {
       for (const gx of this.vGuides) {
-        this.ctx.setLineDash([4, 4]);
+        this.ctx.setLineDash([4 * iz, 4 * iz]);
         this.ctx.strokeStyle = 'rgba(0,255,255,0.45)';
-        this.ctx.lineWidth = 1;
+        this.ctx.lineWidth = 1 * iz;
         this.ctx.beginPath();
         this.ctx.moveTo(gx, 0);
-        this.ctx.lineTo(gx, c.height);
+        this.ctx.lineTo(gx, docH);
         this.ctx.stroke();
       }
       for (const gy of this.hGuides) {
-        this.ctx.setLineDash([4, 4]);
+        this.ctx.setLineDash([4 * iz, 4 * iz]);
         this.ctx.strokeStyle = 'rgba(0,255,255,0.45)';
-        this.ctx.lineWidth = 1;
+        this.ctx.lineWidth = 1 * iz;
         this.ctx.beginPath();
         this.ctx.moveTo(0, gy);
-        this.ctx.lineTo(c.width, gy);
+        this.ctx.lineTo(docW, gy);
         this.ctx.stroke();
       }
-      this.ctx.setLineDash([4, 4]);
+      this.ctx.setLineDash([4 * iz, 4 * iz]);
       this.ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-      this.ctx.lineWidth = 1;
+      this.ctx.lineWidth = 1 * iz;
       this.ctx.beginPath();
       this.ctx.moveTo(this.mouseX, 0);
-      this.ctx.lineTo(this.mouseX, c.height);
+      this.ctx.lineTo(this.mouseX, docH);
       this.ctx.moveTo(0, this.mouseY);
-      this.ctx.lineTo(c.width, this.mouseY);
+      this.ctx.lineTo(docW, this.mouseY);
       this.ctx.stroke();
       this.ctx.setLineDash([]);
     }
+    this.ctx.restore();
     // update cursor
     if (this.canvas) {
       if (this.createMode) { this.canvas.style.cursor = 'crosshair'; }
@@ -240,10 +252,10 @@ export class SpriteCanvas extends LitElement {
 
   onMouseMove(ev: MouseEvent) {
     if (!this.canvas) { return; }
-  const rect = this.canvas!.getBoundingClientRect();
-    const x = Math.round((ev.clientX - rect.left));
-    const y = Math.round((ev.clientY - rect.top));
-  this.mouseX = x; this.mouseY = y;
+    const rect = this.canvas!.getBoundingClientRect();
+    const x = Math.round((ev.clientX - rect.left) / this.zoom);
+    const y = Math.round((ev.clientY - rect.top) / this.zoom);
+    this.mouseX = x; this.mouseY = y;
     if (this.dragStart && !this.isDragging) {
       const dx = Math.abs(x - this.dragStart.x);
       const dy = Math.abs(y - this.dragStart.y);
@@ -434,9 +446,9 @@ export class SpriteCanvas extends LitElement {
   onClick(ev: MouseEvent) {
     if (!this.canvas || !this.data || !this.data.frames) { return; }
     if (this.transformMode) { return; }
-  const rect = this.canvas!.getBoundingClientRect();
-    const x = Math.round((ev.clientX - rect.left));
-    const y = Math.round((ev.clientY - rect.top));
+    const rect = this.canvas!.getBoundingClientRect();
+    const x = Math.round((ev.clientX - rect.left) / this.zoom);
+    const y = Math.round((ev.clientY - rect.top) / this.zoom);
     // find topmost non-hidden, non-locked frame containing point (last drawn)
     const names = Object.keys(this.data.frames || {});
     for (let i = names.length - 1; i >= 0; i--) {
@@ -454,9 +466,9 @@ export class SpriteCanvas extends LitElement {
 
   onMouseDown(ev: MouseEvent) {
     if (!this.canvas) { return; }
-  const rect = this.canvas!.getBoundingClientRect();
-    const x = Math.round((ev.clientX - rect.left));
-    const y = Math.round((ev.clientY - rect.top));
+    const rect = this.canvas!.getBoundingClientRect();
+    const x = Math.round((ev.clientX - rect.left) / this.zoom);
+    const y = Math.round((ev.clientY - rect.top) / this.zoom);
     if (this.guidelineToolMode) {
       ev.preventDefault();
       if (ev.button === 2) {
@@ -570,9 +582,9 @@ export class SpriteCanvas extends LitElement {
 
   onMouseUp(ev: MouseEvent) {
     if (!this.dragStart) { return; }
-  const rect = this.canvas!.getBoundingClientRect();
-    const x = Math.round((ev.clientX - rect.left));
-    const y = Math.round((ev.clientY - rect.top));
+    const rect = this.canvas!.getBoundingClientRect();
+    const x = Math.round((ev.clientX - rect.left) / this.zoom);
+    const y = Math.round((ev.clientY - rect.top) / this.zoom);
     // Create mode: emit new frame on mouseup
     if (this.dragMode === 'create') {
       const cr = this.createRectPreview;
@@ -624,6 +636,26 @@ export class SpriteCanvas extends LitElement {
     this.groupBoxInitial = null;
     this.rotationCenter = null;
     this.initialFramesSnapshot = {};
+    this.requestUpdate();
+  }
+
+  onWheel(ev: WheelEvent) {
+    if (!ev.ctrlKey) { return; }
+    ev.preventDefault();
+    const viewport = this.shadowRoot!.querySelector('.viewport') as HTMLElement;
+    const rect = viewport.getBoundingClientRect();
+    const mouseX = ev.clientX - rect.left;
+    const mouseY = ev.clientY - rect.top;
+    const oldZoom = this.zoom;
+    const factor = ev.deltaY > 0 ? 0.9 : 1.1;
+    this.zoom = Math.max(0.1, Math.min(4.0, this.zoom * factor));
+    const imgX = (viewport.scrollLeft + mouseX) / oldZoom;
+    const imgY = (viewport.scrollTop + mouseY) / oldZoom;
+    requestAnimationFrame(() => {
+      viewport.scrollLeft = imgX * this.zoom - mouseX;
+      viewport.scrollTop = imgY * this.zoom - mouseY;
+    });
+    this.dispatchEvent(new CustomEvent('zoom-change', { detail: this.zoom, bubbles: true, composed: true }));
     this.requestUpdate();
   }
 
